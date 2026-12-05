@@ -41,10 +41,8 @@ onenote_client = MicrosoftOneNoteClient()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from app.database import SessionLocal, UserRecord
-    from app.seeder import run_auto_seed
     db = SessionLocal()
     try:
-        run_auto_seed(db)
         user = db.query(UserRecord).order_by(UserRecord.connected_at.desc()).first()
         if user:
             token = await onenote_client.get_valid_token_for_user(user.id, db)
