@@ -23,7 +23,10 @@ SCOPES = ["Notes.Read", "User.Read"]
 # Microsoft Graph Command Line Tools multi-tenant public client ID (pre-consented for Microsoft Graph & OneNote)
 DEFAULT_PUBLIC_CLIENT_ID = "14d82eec-204b-4c2f-b7e8-296a70dab67e"
 
-PROD_REDIRECT_URI = "https://ai-saree-design-search.onrender.com/api/data-sources/onenote/auth/callback"
+PROD_REDIRECT_URI = os.getenv(
+    "MS_REDIRECT_URI",
+    "https://ai-saree-backend.orangedesert-08e1ea20.centralindia.azurecontainerapps.io/api/data-sources/onenote/auth/callback"
+).strip()
 PROD_FRONTEND_URL = "https://ai-saree-design-search.vercel.app"
 
 def is_production() -> bool:
