@@ -38,7 +38,7 @@ export default function DataSources() {
   const [entraClientSecret, setEntraClientSecret] = useState('');
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [copiedRedirectUri, setCopiedRedirectUri] = useState(false);
-  const PROD_CALLBACK_URI = 'https://ai-saree-design-search.onrender.com/api/data-sources/onenote/auth/callback';
+  const PROD_CALLBACK_URI = 'https://ai-saree-backend.orangedesert-08e1ea20.centralindia.azurecontainerapps.io/api/data-sources/onenote/auth/callback';
 
   // 1-Click Device Login State
   const [deviceLogin, setDeviceLogin] = useState({

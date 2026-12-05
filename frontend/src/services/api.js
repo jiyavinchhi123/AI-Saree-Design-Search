@@ -1,4 +1,4 @@
-const RENDER_PROD_BASE = 'https://ai-saree-design-search.onrender.com';
+const RENDER_PROD_BASE = 'https://ai-saree-backend.orangedesert-08e1ea20.centralindia.azurecontainerapps.io';
 const RENDER_PROD_API = `${RENDER_PROD_BASE}/api`;
 
 const rawApiUrl = import.meta.env.VITE_API_URL;

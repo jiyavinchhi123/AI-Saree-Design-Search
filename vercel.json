@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ai-saree-design-search.onrender.com/api/:path*"
+      "destination": "https://ai-saree-backend.orangedesert-08e1ea20.centralindia.azurecontainerapps.io/api/:path*"
     },
     {
       "source": "/(.*)",
