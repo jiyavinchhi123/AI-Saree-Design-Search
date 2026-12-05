@@ -34,4 +34,6 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/jiyavinchhi123/ai-saree-backend:latest
+          tags: |
+            ghcr.io/jiyavinchhi123/ai-saree-backend:latest
+            ghcr.io/jiyavinchhi123/ai-saree-backend:${{ github.sha }}
