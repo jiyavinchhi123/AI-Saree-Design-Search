@@ -468,13 +468,6 @@ export default function DataSources() {
                 >
                   <BookOpen size={16} /> Connect OneNote
                 </button>
-                <button 
-                  id="btn-device-login"
-                  className="btn-secondary" 
-                  onClick={handleStartDeviceLogin}
-                >
-                  <KeyRound size={15} /> Device Code
-                </button>
               </div>
 
               <div style={{ marginTop: '14px', textAlign: 'center' }}>
