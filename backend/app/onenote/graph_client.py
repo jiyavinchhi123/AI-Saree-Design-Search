@@ -286,14 +286,18 @@ class MicrosoftOneNoteClient:
             authority=self.authority
         )
 
-        scopes_list = ["Notes.Read", "User.Read", "offline_access", "openid", "profile"]
+        # MSAL forbids reserved scopes ('openid', 'profile', 'offline_access') in acquire_token_by_authorization_code
         print(f"[Microsoft OAuth] Exchanging code with MSAL: client_id={cid}, redirect_uri={r_uri}", flush=True)
-        result = await asyncio.to_thread(
-            msal_app.acquire_token_by_authorization_code,
-            code=code,
-            scopes=scopes_list,
-            redirect_uri=r_uri
-        )
+        try:
+            result = await asyncio.to_thread(
+                msal_app.acquire_token_by_authorization_code,
+                code=code,
+                scopes=SCOPES,
+                redirect_uri=r_uri
+            )
+        except Exception as e:
+            print(f"[Microsoft OAuth] MSAL token exchange exception: {e}", flush=True)
+            return {"success": False, "error": str(e)}
 
         if "access_token" in result:
             access_token = result["access_token"]
