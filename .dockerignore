@@ -1,0 +1,10 @@
+.git
+.github
+frontend
+**/__pycache__
+**/*.pyc
+venv
+.venv
+.env
+commit-diffs.txt
+commit-history.txt
