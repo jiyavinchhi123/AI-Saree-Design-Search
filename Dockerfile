@@ -31,9 +31,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Pre-download DINOv2 model weights so cold starts don't fetch from GitHub
 RUN python -c "import torch; torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14')"
 
-# Copy backend code and initial data
+# Copy backend code (includes seed_data; data/ is initialized at runtime)
 COPY --chown=user:user backend/ ./
-COPY --chown=user:user data/ ./data/
 
 RUN mkdir -p data/storage data/indexes
 
