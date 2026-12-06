@@ -745,6 +745,9 @@ async def sync_onenote(
                             prev_name = f"struct_{design_id}.jpg"
                             struct_path = os.path.join(user_storage_dir, prev_name)
                             cv2.imwrite(struct_path, structural_map)
+                            from app.blob_sync import upload_file
+                            upload_file(save_path)
+                            upload_file(struct_path)
 
                             # Exact metadata storage:
                             # Requirement 6 & 7: Store exact links.oneNoteWebUrl.href without modification

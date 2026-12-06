@@ -28,9 +28,11 @@ from app.vision.vector_index import SareeVectorIndex, VectorIndexManager
 from app.onenote.graph_client import MicrosoftOneNoteClient
 from app.routers import search, data_sources, designs, history
 
-# Ensure data directories exist
+# Ensure data directories exist and restore persisted blobs if configured
 os.makedirs("data/storage", exist_ok=True)
 os.makedirs("data/indexes", exist_ok=True)
+from app.blob_sync import download_all_data
+download_all_data()
 
 # Global services
 extractor = ColorInvariantFeatureExtractor()

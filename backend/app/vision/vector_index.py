@@ -104,11 +104,14 @@ class SareeVectorIndex:
         }
 
     def save(self):
-        """Persists the FAISS index and metadata to disk."""
+        """Persists the FAISS index and metadata to disk (and Azure Blob Storage if enabled)."""
         os.makedirs(os.path.dirname(self.index_file), exist_ok=True)
         faiss.write_index(self.index, self.index_file)
         with open(self.meta_file, "w", encoding="utf-8") as f:
             json.dump(self.metadata_store, f, indent=2)
+        from app.blob_sync import upload_file
+        upload_file(self.index_file)
+        upload_file(self.meta_file)
 
     def load(self) -> bool:
         """Loads index and metadata if files exist."""
