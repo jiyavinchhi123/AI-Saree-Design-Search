@@ -13,6 +13,7 @@ import {
   Globe,
   Cpu,
   Image as ImageIcon,
+  Camera,
   X,
   Layers,
   ShieldCheck
@@ -39,16 +40,59 @@ export default function SearchDesign() {
   });
 
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
-  const handleFileSelect = (file) => {
+  const resizeImageIfNeeded = (file, maxDim = 1200) =>
+    new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const { width, height } = img;
+        if (width <= maxDim && height <= maxDim && file.size <= 1.5 * 1024 * 1024) {
+          resolve(file);
+          return;
+        }
+        const scale = Math.min(1, maxDim / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const name = file.name ? file.name.replace(/\.[^.]+$/, '.jpg') : 'camera-photo.jpg';
+            resolve(new File([blob], name, { type: 'image/jpeg' }));
+          },
+          'image/jpeg',
+          0.9
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      };
+      img.src = url;
+    });
+
+  const handleFileSelect = async (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setErrorMsg('Please select a valid image file (JPEG, PNG, WebP).');
       return;
     }
     setErrorMsg(null);
-    setSelectedFile(file);
-    const objectUrl = URL.createObjectURL(file);
+    const processedFile = await resizeImageIfNeeded(file);
+    setSelectedFile(processedFile);
+    const objectUrl = URL.createObjectURL(processedFile);
     setPreviewUrl(objectUrl);
   };
 
@@ -223,10 +267,25 @@ export default function SearchDesign() {
           <input
             type="file"
             ref={fileInputRef}
-            onChange={(e) => e.target.files && handleFileSelect(e.target.files[0])}
+            onChange={(e) => {
+              if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
+              e.target.value = '';
+            }}
             accept="image/*"
             style={{ display: 'none' }}
             id="query-file-input"
+          />
+          <input
+            type="file"
+            ref={cameraInputRef}
+            onChange={(e) => {
+              if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
+              e.target.value = '';
+            }}
+            accept="image/*"
+            capture="environment"
+            style={{ display: 'none' }}
+            id="query-camera-input"
           />
 
           {!previewUrl ? (
@@ -238,32 +297,54 @@ export default function SearchDesign() {
                 Drag &amp; drop your saree image here
               </div>
               <div className="upload-sub-text">
-                Supports JPG, PNG, WEBP fabric swatches up to 25MB. Touch to capture from camera on mobile.
+                Supports JPG, PNG, WEBP fabric swatches. Fill the frame with the saree motif or border in good light.
               </div>
-              <button
-                type="button"
-                className="btn-secondary"
-                id="btn-browse-computer"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
-                style={{
-                  border: '1.5px solid var(--purple-border)',
-                  color: 'var(--primary-purple)',
-                  background: '#ffffff',
-                  fontWeight: 700,
-                  fontSize: '0.86rem',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '9px 20px',
-                  borderRadius: 'var(--radius-md)',
-                  boxShadow: 'var(--shadow-xs)'
-                }}
-              >
-                <ImageIcon size={16} /> Browse from Computer
-              </button>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  id="btn-browse-computer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                  style={{
+                    border: '1.5px solid var(--purple-border)',
+                    color: 'var(--primary-purple)',
+                    background: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.86rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '9px 20px',
+                    borderRadius: 'var(--radius-md)',
+                    boxShadow: 'var(--shadow-xs)'
+                  }}
+                >
+                  <ImageIcon size={16} /> Upload Image
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  id="btn-take-photo"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    cameraInputRef.current?.click();
+                  }}
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '0.86rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '9px 20px',
+                    borderRadius: 'var(--radius-md)'
+                  }}
+                >
+                  <Camera size={16} /> Take Photo
+                </button>
+              </div>
             </div>
           ) : (
             <div className="query-preview-container" onClick={(e) => e.stopPropagation()}>
