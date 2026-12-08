@@ -162,6 +162,7 @@ input, select, textarea {
 .app-container {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
   overflow: hidden;
   position: relative;
@@ -174,6 +175,7 @@ input, select, textarea {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
   overflow-x: hidden;
   min-width: 0;
@@ -1405,6 +1407,7 @@ input, select, textarea {
    APP FOOTER
    ========================================================================== */
 .app-footer {
+  flex-shrink: 0;
   margin-top: auto;
   padding: 16px 24px;
   border-top: 1px solid var(--border-subtle);
@@ -1618,7 +1621,7 @@ input, select, textarea {
 
   /* Footer */
   .app-footer {
-    padding: 14px 16px;
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   }
   .app-footer-text {
     font-size: 0.78rem;
