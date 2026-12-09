@@ -85,12 +85,15 @@ export default function SearchDesign() {
 
   const handleFileSelect = async (file) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
+    const isImageType = file.type && file.type.startsWith('image/');
+    const isImageExt = /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
+    if (file.type && !isImageType && !isImageExt) {
       setErrorMsg('Please select a valid image file (JPEG, PNG, WebP).');
       return;
     }
     setErrorMsg(null);
     const processedFile = await resizeImageIfNeeded(file);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(processedFile);
     const objectUrl = URL.createObjectURL(processedFile);
     setPreviewUrl(objectUrl);
@@ -111,6 +114,7 @@ export default function SearchDesign() {
     setSearchResult(null);
     setErrorMsg(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
 
   // Fast client-side image downscaler to ensure uploads are lightweight (<250KB)
@@ -255,6 +259,51 @@ export default function SearchDesign() {
           </p>
         </div>
 
+        {/* Hidden File & Camera Inputs kept outside dropzone-area so input click events do not bubble back into dropzone onClick */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={(e) => {
+            if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
+            e.target.value = '';
+          }}
+          accept="image/*"
+          id="query-file-input"
+          style={{
+            position: 'absolute',
+            width: '1px',
+            height: '1px',
+            padding: 0,
+            margin: '-1px',
+            overflow: 'hidden',
+            clip: 'rect(0, 0, 0, 0)',
+            whiteSpace: 'nowrap',
+            border: 0
+          }}
+        />
+        <input
+          type="file"
+          ref={cameraInputRef}
+          onChange={(e) => {
+            if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
+            e.target.value = '';
+          }}
+          accept="image/*"
+          capture="environment"
+          id="query-camera-input"
+          style={{
+            position: 'absolute',
+            width: '1px',
+            height: '1px',
+            padding: 0,
+            margin: '-1px',
+            overflow: 'hidden',
+            clip: 'rect(0, 0, 0, 0)',
+            whiteSpace: 'nowrap',
+            border: 0
+          }}
+        />
+
         {/* Drag and Drop Zone */}
         <div
           className={`upload-dropzone ${isDragging ? 'drag-active' : ''}`}
@@ -264,29 +313,6 @@ export default function SearchDesign() {
           onDrop={handleDrop}
           onClick={() => !previewUrl && fileInputRef.current && fileInputRef.current.click()}
         >
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={(e) => {
-              if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
-              e.target.value = '';
-            }}
-            accept="image/*"
-            style={{ display: 'none' }}
-            id="query-file-input"
-          />
-          <input
-            type="file"
-            ref={cameraInputRef}
-            onChange={(e) => {
-              if (e.target.files?.[0]) handleFileSelect(e.target.files[0]);
-              e.target.value = '';
-            }}
-            accept="image/*"
-            capture="environment"
-            style={{ display: 'none' }}
-            id="query-camera-input"
-          />
 
           {!previewUrl ? (
             <div>
@@ -300,14 +326,11 @@ export default function SearchDesign() {
                 Supports JPG, PNG, WEBP fabric swatches. Fill the frame with the saree motif or border in good light.
               </div>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
+                <label
+                  htmlFor="query-file-input"
                   className="btn-secondary"
                   id="btn-browse-computer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    fileInputRef.current?.click();
-                  }}
+                  onClick={(e) => e.stopPropagation()}
                   style={{
                     border: '1.5px solid var(--purple-border)',
                     color: 'var(--primary-purple)',
@@ -319,19 +342,17 @@ export default function SearchDesign() {
                     gap: '8px',
                     padding: '9px 20px',
                     borderRadius: 'var(--radius-md)',
-                    boxShadow: 'var(--shadow-xs)'
+                    boxShadow: 'var(--shadow-xs)',
+                    cursor: 'pointer'
                   }}
                 >
                   <ImageIcon size={16} /> Upload Image
-                </button>
-                <button
-                  type="button"
+                </label>
+                <label
+                  htmlFor="query-camera-input"
                   className="btn-primary"
                   id="btn-take-photo"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    cameraInputRef.current?.click();
-                  }}
+                  onClick={(e) => e.stopPropagation()}
                   style={{
                     fontWeight: 700,
                     fontSize: '0.86rem',
@@ -339,11 +360,12 @@ export default function SearchDesign() {
                     alignItems: 'center',
                     gap: '8px',
                     padding: '9px 20px',
-                    borderRadius: 'var(--radius-md)'
+                    borderRadius: 'var(--radius-md)',
+                    cursor: 'pointer'
                   }}
                 >
                   <Camera size={16} /> Take Photo
-                </button>
+                </label>
               </div>
             </div>
           ) : (
